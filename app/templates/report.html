@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Security Report - {{ report.repo }}</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        background: #020617;
+        color: #e5e7eb;
+        margin: 0;
+      }
+      .shell {
+        max-width: 960px;
+        margin: 2rem auto;
+        padding: 1.5rem;
+        background: #020617;
+      }
+      h1,
+      h2,
+      h3 {
+        margin-top: 0;
+      }
+      .muted {
+        color: #9ca3af;
+      }
+      .pill {
+        display: inline-block;
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        background: #111827;
+        font-size: 0.75rem;
+        color: #9ca3af;
+      }
+      ul {
+        padding-left: 1.1rem;
+      }
+      li {
+        margin-bottom: 0.25rem;
+      }
+      .section {
+        margin-top: 1.5rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid #1f2937;
+      }
+      .issue {
+        margin-bottom: 1rem;
+        padding: 0.75rem;
+        border: 1px solid #1f2937;
+        border-radius: 0.5rem;
+      }
+      .issue-title { font-weight: 600; }
+      .issue-severity { font-size: 0.75rem; text-transform: uppercase; }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <div class="pill">Security report</div>
+      <h1>{{ report.repo }}</h1>
+      <p class="muted">
+        Generated at {{ report.generated_at }} · Risk score
+        <strong>{{ report.risk_score }}/100</strong> · Files scanned
+        <strong>{{ report.total_files_scanned }}</strong>
+      </p>
+
+      <div class="section">
+        <h2>Findings</h2>
+        {% if report.issues %}
+          {% for issue in report.issues %}
+          <div class="issue">
+            <div class="issue-title">{{ issue.title }}</div>
+            <div class="issue-severity muted">{{ issue.severity }}</div>
+            <p>{{ issue.description }}</p>
+            <p class="muted">Recommendation: {{ issue.recommendation }}</p>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p class="muted">No issues reported.</p>
+        {% endif %}
+      </div>
+    </div>
+  </body>
+</html>

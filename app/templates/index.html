@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Security GitHub AI Agent</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #05060a;
+        --panel: #111827;
+        --accent: #3b82f6;
+        --accent-soft: rgba(59, 130, 246, 0.2);
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --danger: #f97373;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        background: radial-gradient(circle at top, #020617 0, #020617 40%, #000 100%);
+        color: var(--text);
+      }
+      .shell {
+        max-width: 1120px;
+        margin: 2rem auto;
+        padding: 1.5rem;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        gap: 1.5rem;
+      }
+      .card {
+        background: linear-gradient(145deg, #020617, #020617);
+        border-radius: 1rem;
+        padding: 1.25rem 1.5rem;
+        border: 1px solid #1f2937;
+        box-shadow: 0 18px 60px rgba(15, 23, 42, 0.8);
+      }
+      h1 {
+        font-size: 1.6rem;
+        margin: 0 0 0.5rem;
+      }
+      h2 {
+        font-size: 1.1rem;
+        margin: 0 0 0.75rem;
+      }
+      label {
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        margin-bottom: 0.25rem;
+        display: block;
+      }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 0.5rem 0.6rem;
+        border-radius: 0.5rem;
+        border: 1px solid #1f2937;
+        background: #020617;
+        color: var(--text);
+        font-size: 0.85rem;
+      }
+      input:focus,
+      select:focus,
+      textarea:focus {
+        outline: 1px solid var(--accent);
+        border-color: var(--accent);
+      }
+      textarea {
+        min-height: 120px;
+        resize: vertical;
+      }
+      button {
+        border-radius: 999px;
+        border: none;
+        padding: 0.45rem 0.9rem;
+        font-size: 0.8rem;
+        font-weight: 500;
+        cursor: pointer;
+        background: linear-gradient(135deg, #3b82f6, #22c1c3);
+        color: white;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+      }
+      button.secondary {
+        background: #020617;
+        border: 1px solid #1f2937;
+        color: var(--muted);
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+      .row {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+      }
+      .row > * {
+        flex: 1;
+      }
+      .pill {
+        font-size: 0.7rem;
+        padding: 0.2rem 0.5rem;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.12);
+        color: var(--muted);
+      }
+      .risk-score-value {
+        font-weight: 600;
+        padding: 0.2rem 0.5rem;
+        border-radius: 0.35rem;
+      }
+      .risk-score-value.risk-low {
+        color: #166534;
+        background: rgba(34, 197, 94, 0.2);
+      }
+      .risk-score-value.risk-medium {
+        color: #854d0e;
+        background: rgba(234, 179, 8, 0.2);
+      }
+      .risk-score-value.risk-high {
+        color: #9a3412;
+        background: rgba(249, 115, 22, 0.2);
+      }
+      .risk-score-value.risk-critical {
+        color: #991b1b;
+        background: rgba(239, 68, 68, 0.2);
+      }
+      .status {
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-top: 0.5rem;
+        min-height: 1.1rem;
+      }
+      .status.error {
+        color: var(--danger);
+      }
+      .badge-critical {
+        color: #fecaca;
+        background: rgba(248, 113, 113, 0.14);
+        border-radius: 999px;
+        padding: 0.12rem 0.45rem;
+        font-size: 0.7rem;
+      }
+      .badge-high {
+        color: #fed7aa;
+        background: rgba(251, 146, 60, 0.14);
+        border-radius: 999px;
+        padding: 0.12rem 0.45rem;
+        font-size: 0.7rem;
+      }
+      .badge-medium {
+        color: #fef9c3;
+        background: rgba(250, 204, 21, 0.14);
+        border-radius: 999px;
+        padding: 0.12rem 0.45rem;
+        font-size: 0.7rem;
+      }
+      .badge-low {
+        color: #bbf7d0;
+        background: rgba(34, 197, 94, 0.14);
+        border-radius: 999px;
+        padding: 0.12rem 0.45rem;
+        font-size: 0.7rem;
+      }
+      .report-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.75rem;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.78rem;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 0.3rem 0.4rem;
+      }
+      th {
+        color: var(--muted);
+        border-bottom: 1px solid #1f2937;
+        font-weight: 500;
+      }
+      tr:nth-child(even) td {
+        background: #020617;
+      }
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          "Liberation Mono", "Courier New", monospace;
+      }
+      .muted {
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <div style="margin-bottom: 1.25rem">
+        <div class="pill">Security GitHub AI Agent</div>
+        <h1>Security-focused GitHub AI Agent</h1>
+        <p class="muted" style="max-width: 640px; font-size: 0.9rem">
+          Ingest GitHub repositories, build a semantic security index over code,
+          commits and issues, and generate structured vulnerability reports. Built
+          for hackathon demos but structured for production.
+        </p>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h2>Pipeline controls</h2>
+          <div class="row">
+            <div>
+              <label>GitHub repo URL</label>
+              <input id="repo-url" placeholder="https://github.com/org/repo" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>GitHub Token (optional, for private repos)</label>
+              <input id="githubToken" type="password" placeholder="GitHub Token (optional for private repos)" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Session ID</label>
+              <input id="session-id" placeholder="demo-session-1" />
+            </div>
+            <div>
+              <label>Repo (for query)</label>
+              <select id="repo-select">
+                <option value="">All ingested</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top: 0.5rem">
+            <button id="btn-ingest">Ingest repo</button>
+            <button id="btn-analyze">Run security analysis</button>
+            <button id="btn-refresh" class="secondary">Refresh latest commits</button>
+          </div>
+
+          <div style="margin-top: 1rem">
+            <label>Ask a question</label>
+            <textarea
+              id="question"
+              placeholder="e.g. What are the critical vulnerabilities in this repo?"
+            ></textarea>
+          </div>
+          <div style="margin-top: 0.5rem; display: flex; justify-content: flex-end">
+            <button id="btn-query">Ask</button>
+          </div>
+
+          <div id="status" class="status"></div>
+        </div>
+
+        <div class="card">
+          <div class="report-header">
+            <h2>Security report &amp; answers</h2>
+            <div class="pill"><span id="riskScoreLabel">Risk score</span>: <span id="riskScore" class="risk-score-value">—</span></div>
+            <a id="downloadPdfBtn" href="#" target="_blank" rel="noopener" style="font-size:0.75rem; color:var(--accent); display:none;">Download PDF</a>
+          </div>
+          <div id="answer" class="muted" style="white-space: pre-wrap; font-size: 0.85rem">
+            Use the controls on the left to ingest a repo, run analysis, and ask
+            follow-up questions.
+          </div>
+          <div id="result" style="margin-top: 1rem; font-size: 0.85rem"></div>
+
+          <h2 style="margin-top: 1.5rem">Issues overview</h2>
+          <div style="max-height: 220px; overflow: auto">
+            <table id="issues-table">
+              <thead>
+                <tr>
+                  <th>Severity</th>
+                  <th>Title / summary</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+
+      function setStatus(msg, isError = false) {
+        const el = $("status");
+        el.textContent = msg || "";
+        el.classList.toggle("error", !!isError);
+      }
+
+      function setRiskScore(score) {
+        const el = $("risk-score");
+        el.textContent = score !== undefined && score !== null ? "Risk score: " + score : "Risk score: —";
+      }
+
+      function setAnswer(data) {
+        const text = typeof data === "string"
+          ? data
+          : (data && (data.analysis || data.answer || data.report)) || "";
+        $("answer").textContent = text || (data && typeof data === "object" ? JSON.stringify(data, null, 2) : "");
+      }
+
+      function renderIssues(data) {
+        const tbody = document.querySelector("#issues-table tbody");
+        tbody.innerHTML = "";
+        const issues = Array.isArray(data && data.issues) ? data.issues : [];
+        if (!issues.length) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 2;
+          td.textContent = "No issues reported.";
+          td.className = "muted";
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+          return;
+        }
+        issues.forEach((issue) => {
+          const row = document.createElement("tr");
+          const sev = (issue.severity || "").toUpperCase();
+          row.innerHTML = `
+            <td><span class="badge-${sev === "CRITICAL" ? "critical" : sev === "HIGH" ? "high" : sev === "MEDIUM" ? "medium" : "low"}">${issue.severity || "—"}</span></td>
+            <td>${escapeHtml(issue.title || issue.summary || "")}</td>
+          `;
+          tbody.appendChild(row);
+        });
+      }
+
+      function escapeHtml(s) {
+        const div = document.createElement("div");
+        div.textContent = s;
+        return div.innerHTML;
+      }
+
+      async function api(path, opts = {}) {
+        const res = await fetch(path, {
+          headers: { "Content-Type": "application/json" },
+          ...opts,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const err = data && data.detail ? data : { error: "error", detail: "Request failed" };
+          throw err;
+        }
+        return data;
+      }
+
+      async function refreshRepos() {
+        try {
+          const repos = await api("/repos");
+          const select = $("repo-select");
+          const current = select.value;
+          select.innerHTML = '<option value="">All ingested</option>';
+          repos.repos.forEach((r) => {
+            const opt = document.createElement("option");
+            opt.value = r;
+            opt.textContent = r;
+            select.appendChild(opt);
+          });
+          if (current && repos.repos.includes(current)) {
+            select.value = current;
+          }
+        } catch (e) {
+          console.warn("Failed to refresh repos", e);
+        }
+      }
+
+      $("btn-ingest").onclick = async () => {
+        const repoUrl = $("repo-url").value.trim();
+        if (!repoUrl) {
+          setStatus("Please enter a GitHub repo URL.", true);
+          return;
+        }
+        setStatus("Ingesting repository…");
+        try {
+          const data = await api("/ingest", {
+            method: "POST",
+            body: JSON.stringify({ repo_url: repoUrl, github_token: $("githubToken").value.trim() || undefined }),
+          });
+          setStatus(`Ingested ${data.repo}: ${data.chunks || 0} chunks, ${data.vectors_inserted || 0} vectors.`);
+          await refreshRepos();
+        } catch (e) {
+          const msg = e && e.detail && (typeof e.detail === "string" ? e.detail : e.detail.detail || e.detail.message);
+          setStatus(msg || "Failed to ingest repo.", true);
+        }
+      };
+
+      function updateRiskBadgeFromResponse(data) {
+        const riskEl = document.getElementById("riskScore");
+        const labelEl = document.getElementById("riskScoreLabel");
+        const score = data.risk_score;
+        if (score == null || score === undefined) {
+          riskEl.textContent = "—";
+          labelEl.textContent = "Risk score";
+          riskEl.className = "risk-score-value";
+          return;
+        }
+        if (data.source_type === "repo") labelEl.textContent = "Repo risk score";
+        else if (data.source_type === "snippet") labelEl.textContent = "Snippet risk score";
+        else labelEl.textContent = "Risk score";
+        const level = score >= 81 ? "critical" : score >= 51 ? "high" : score >= 21 ? "medium" : "low";
+        riskEl.textContent = score + "/100";
+        riskEl.className = "risk-score-value risk-" + level;
+      }
+
+      $("btn-analyze").onclick = async () => {
+        const repo = $("repo-select").value || "";
+        const repoUrl = $("repo-url").value.trim();
+        const targetRepo = repo || repoUrl;
+        if (!targetRepo) {
+          setStatus("Select a repo from the dropdown or provide a URL.", true);
+          return;
+        }
+        setStatus("Running security analysis…");
+        try {
+          const data = await api("/analyze", {
+            method: "POST",
+            body: JSON.stringify({ repo: targetRepo, session_id: $("session-id").value || "demo-session" }),
+          });
+          updateRiskBadgeFromResponse(data);
+          const dlBtn = document.getElementById("downloadPdfBtn");
+          const sourceId = data.source_id || data.repo;
+          dlBtn.style.display = sourceId ? "inline" : "none";
+          dlBtn.href = sourceId ? "/download-report/" + encodeURIComponent(sourceId) : "#";
+          const result = document.getElementById("result");
+          result.innerHTML = "";
+          result.innerHTML += "<h3>Findings</h3>";
+          const findings = data.findings || data.issues || [];
+          findings.forEach(function(issue) {
+            result.innerHTML += `
+              <div style="border:1px solid #1f2937; padding:10px; margin:10px 0; border-radius:0.5rem;">
+                <span>${escapeHtml(issue.title || "")}</span> <span class="badge-${(issue.severity || "").toLowerCase()}">${escapeHtml(issue.severity || "")}</span><br>
+                <span class="muted">${escapeHtml(issue.description || "")}</span><br>
+                Recommendation: ${escapeHtml(issue.recommendation || "")}
+              </div>
+            `;
+          });
+          renderIssues({ issues: findings });
+          setStatus("Analysis complete.");
+        } catch (e) {
+          const msg = e && e.detail && (typeof e.detail === "string" ? e.detail : e.detail.detail || e.detail.message);
+          setStatus(msg || "Analysis failed.", true);
+        }
+      };
+
+      $("btn-query").onclick = async () => {
+        const question = $("question").value.trim();
+        if (!question) {
+          setStatus("Ask a question first.", true);
+          return;
+        }
+        const repo = $("repo-select").value || "";
+        const sessionId = $("session-id").value || "demo-session";
+        setStatus("Querying…");
+        try {
+          const data = await api("/ask", {
+            method: "POST",
+            body: JSON.stringify({ question, repo, session_id: sessionId }),
+          });
+          if (data.source_type === "snippet" || data.source_type === "repo") {
+            updateRiskBadgeFromResponse(data);
+            const dlBtn = document.getElementById("downloadPdfBtn");
+            dlBtn.style.display = data.source_id ? "inline" : "none";
+            dlBtn.href = data.source_id ? "/download-report/" + encodeURIComponent(data.source_id) : "#";
+            const result = document.getElementById("result");
+            result.innerHTML = "<h3>Findings</h3>";
+            (data.findings || []).forEach(function(issue) {
+              result.innerHTML += `
+                <div style="border:1px solid #1f2937; padding:10px; margin:10px 0; border-radius:0.5rem;">
+                  <span>${escapeHtml(issue.title || "")}</span> <span class="badge-${(issue.severity || "").toLowerCase()}">${escapeHtml(issue.severity || "")}</span><br>
+                  <span class="muted">${escapeHtml(issue.description || "")}</span><br>
+                  Recommendation: ${escapeHtml(issue.recommendation || "")}
+                </div>
+              `;
+            });
+            renderIssues({ issues: data.findings || [] });
+            setAnswer("");
+          } else {
+            setAnswer(data.answer != null ? data.answer : "");
+          }
+          setStatus("");
+        } catch (e) {
+          const msg = e && e.detail && (typeof e.detail === "string" ? e.detail : e.detail.detail || e.detail.message);
+          setStatus(msg || "Query failed.", true);
+        }
+      };
+
+      $("btn-refresh").onclick = async () => {
+        const repo = $("repo-select").value || $("repo-url").value.trim();
+        if (!repo) {
+          setStatus("Provide a repo to refresh.", true);
+          return;
+        }
+        setStatus("Refreshing latest commits…");
+        try {
+          await api(`/refresh/${encodeURIComponent(repo)}`, { method: "POST" });
+          setStatus("Refresh complete.");
+        } catch (e) {
+          const msg = e && e.detail && (typeof e.detail === "string" ? e.detail : e.detail.detail || e.detail.message);
+          setStatus(msg || "Refresh failed.", true);
+        }
+      };
+
+      // Initial load
+      refreshRepos();
+    </script>
+  </body>
+</html>
+
