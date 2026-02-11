@@ -1,3 +1,4 @@
+HEAD
 # Security GitHub AI Agent
 
 A FastAPI app that ingests GitHub repositories, runs security analysis (OWASP-style), and lets you ask questions over the codebase. Supports repo analysis, snippet/code analysis, risk scoring, and downloadable PDF reports.
@@ -170,3 +171,6 @@ You should see: `All analyzer tests passed.`
 ## License
 
 Use according to your repository’s license.
+=======
+# RepoAiAgent
+>>>>>>> a4c296ab67e1a0ab022f1cf6b3ab59a2e9a486f7
